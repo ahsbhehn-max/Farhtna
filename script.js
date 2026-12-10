@@ -28,9 +28,9 @@
     displayTime: 'الساعة الرابعة عصراً',
     displayDate: null,               // null = built automatically from `date`
 
-    // International format, digits only, e.g. '970599123456'. Left empty on
-    // purpose. While empty, the WhatsApp button is simply not shown.
-    whatsappNumber: '970598893107',
+    // Telegram bot: every RSVP is sent to this chat. NOTE: anything in this file is
+    // public once the site is online, so anyone can read the token.
+    telegram: { token: '9018743635:AAEmN2BKbuholXo8yWaZIYIORAdPTaQqV9k', chatId: '5584780867' },
 
     // Optional: URL of a backend that accepts the RSVP as a JSON POST
     // (e.g. a Google Apps Script web app). Empty = responses stay on the device.
@@ -255,12 +255,25 @@
       if (CONFIG.rsvpEndpoint) {
         fetch(CONFIG.rsvpEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(record) }).catch(() => {});
       }
+      sendToTelegram(record);
       showConfirmation(record);
     });
   }
 
+  function sendToTelegram(r) {
+    const t = CONFIG.telegram; if (!t || !t.token || !t.chatId) return;
+    const when = new Date(r.submittedAt).toLocaleString('ar-EG', { timeZone: CONFIG.timezone, dateStyle: 'medium', timeStyle: 'short' });
+    const text = (r.attending ? '✅ تأكيد حضور' : '❌ اعتذار عن الحضور') + '\n👤 الاسم: ' + r.name + '\n🕒 ' + when + '\n💍 زفاف ' + CONFIG.groom + ' و' + CONFIG.bride;
+    try {
+      fetch('https://api.telegram.org/bot' + t.token + '/sendMessage', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: t.chatId, text }), keepalive: true
+      }).catch(() => {});
+    } catch (err) { /* never block the guest's confirmation */ }
+  }
+
   function showConfirmation(r) {
-    const form = $('#rsvp-form'), box = $('#rsvp-confirm'), wa = $('#btn-whatsapp');
+    const form = $('#rsvp-form'), box = $('#rsvp-confirm');
     const title = $('#confirm-title'); title.textContent = 'شكراً لكم يا ' + r.name;
     const text = $('#confirm-text');
     if (r.attending) {
@@ -268,12 +281,6 @@
     } else {
       text.innerHTML = 'وصلنا اعتذاركم، ونتمنى لكم كل الخير ' + heartHTML;
     }
-    const digits = String(CONFIG.whatsappNumber || '').replace(/\D/g, '');
-    if (digits) {
-      const msg = 'السلام عليكم، أنا ' + r.name + '. ' + (r.attending ? 'أؤكد حضوري' : 'أعتذر عن الحضور') +
-        ' لحفل زفاف ' + CONFIG.groom + ' و' + CONFIG.bride + ' يوم ' + displayDate + '.';
-      wa.href = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(msg); wa.hidden = false;
-    } else { wa.hidden = true; console.info('[Laylatna] CONFIG.whatsappNumber is empty: WhatsApp button hidden.'); }
     form.hidden = true; box.hidden = false; box.focus({ preventScroll: true });
     box.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   }

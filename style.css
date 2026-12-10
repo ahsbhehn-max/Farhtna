@@ -437,8 +437,8 @@ html:not(.fonts-ready) .opening__intro { opacity: 0; }
 @media (min-width: 600px) { .section--message { margin-top: 16px; } }
 
 [hidden] { display: none !important; }
-.footer__credit { margin: 22px 0 0; font-size: 15px; color: var(--rose-500); opacity: .9; }
-.footer__credit a { color: var(--rose-700); text-decoration: underline; text-underline-offset: 4px; }
+.footer__credit { margin: 20px 0 0; font-size: 12.5px; color: #b9808c; opacity: .85; }
+.footer__credit a { color: #a5586f; text-decoration: underline; text-decoration-color: rgba(165,88,111,.4); text-underline-offset: 4px; }
 .stage-edge { display: none; }
 /* desktop: couple scene has no visible frame, it melts into the page on every side */
 @media (min-width: 900px) {
