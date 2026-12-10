@@ -30,7 +30,7 @@
 
     // International format, digits only, e.g. '970599123456'. Left empty on
     // purpose. While empty, the WhatsApp button is simply not shown.
-    whatsappNumber: '',
+    whatsappNumber: '970598893107',
 
     // Optional: URL of a backend that accepts the RSVP as a JSON POST
     // (e.g. a Google Apps Script web app). Empty = responses stay on the device.
